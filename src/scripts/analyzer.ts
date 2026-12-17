@@ -1,0 +1,131 @@
+/**
+ * Controlador de la página: lee la entrada, lanza el análisis y pinta los resultados.
+ *
+ * - Nada sale del navegador: ni fetch, ni formularios, ni almacenamiento, ni la URL.
+ * - Nunca se registra en la consola lo que pega el usuario.
+ * - Todo se pinta con textContent (ver render.ts).
+ */
+import { EXAMPLES } from '../data/examples';
+import { analyze, type Analysis } from '../lib/analyze';
+import { MAX_HEADER_CHARS, splitHeaderBlock } from '../lib/parse';
+import { byId, clearAll, debounce, onClearAll } from './dom';
+import { renderTrace } from './render-trace';
+
+type Renderer = (analysis: Analysis) => void;
+const renderers: Renderer[] = [renderTrace];
+
+/** Otras partes de la página (pestañas, exportación…) se apuntan aquí. */
+export const onAnalysis = (fn: Renderer) => renderers.push(fn);
+let current: Analysis | null = null;
+export const currentAnalysis = () => current;
+
+const input = byId<HTMLTextAreaElement>('headers-input');
+const status = byId('input-status');
+const error = byId('input-error');
+const signal = byId('results-signal');
+
+export const BODY_DISCARDED = 'Hemos descartado el cuerpo del mensaje. Solo analizamos las cabeceras.';
+
+function setStatus(message: string | null): void {
+	if (!status) return;
+	status.textContent = message ?? '';
+	status.hidden = !message;
+}
+
+function setError(message: string | null): void {
+	if (error) error.textContent = message ?? '';
+	input?.setAttribute('aria-invalid', message ? 'true' : 'false');
+}
+
+function showResults(show: boolean): void {
+	document.querySelectorAll<HTMLElement>('[data-results]').forEach((el) => (el.hidden = !show));
+	document.querySelectorAll<HTMLElement>('[data-empty]').forEach((el) => (el.hidden = show));
+}
+
+function reset(): void {
+	current = null;
+	showResults(false);
+	if (signal) signal.textContent = 'ESPERANDO CABECERAS';
+	document.dispatchEvent(new CustomEvent('mail:reset'));
+}
+
+/** Analiza el texto de la entrada. `notices` añade avisos (por ejemplo, del .eml). */
+export function run(notices: string[] = []): void {
+	if (!input) return;
+	const text = input.value;
+	if (!text.trim()) {
+		setError(null);
+		setStatus(notices.length ? notices.join(' ') : null);
+		reset();
+		return;
+	}
+	if (text.length > MAX_HEADER_CHARS) {
+		setError('Las cabeceras superan 1 MB. Pega solo la parte de cabeceras, sin el cuerpo ni los adjuntos.');
+		reset();
+		return;
+	}
+	setError(null);
+
+	// Si viene el cuerpo, se corta y se quita también del área de texto.
+	const split = splitHeaderBlock(text);
+	const messages = [...notices];
+	if (split.bodyDiscarded) {
+		input.value = split.head;
+		messages.push(BODY_DISCARDED);
+	}
+
+	try {
+		const analysis = analyze(split.head, new Date());
+		if (!analysis.parsed.headers.length) {
+			setStatus(messages.length ? messages.join(' ') : null);
+			setError('No hemos encontrado ninguna cabecera. Deben tener el formato «Nombre: valor», por ejemplo «From: ana@example.com».');
+			reset();
+			return;
+		}
+		if (analysis.parsed.tooManyHeaders) messages.push('Hay demasiadas cabeceras: solo analizamos las 2.000 primeras.');
+		if (analysis.parsed.malformed.length) {
+			const n = analysis.parsed.malformed.length;
+			messages.push(`${n} ${n === 1 ? 'línea no tiene' : 'líneas no tienen'} formato de cabecera: ${n === 1 ? 'la mostramos' : 'las mostramos'} en bruto en «Todas las cabeceras».`);
+		}
+		setStatus(messages.length ? messages.join(' ') : null);
+		current = analysis;
+		showResults(true);
+		for (const render of renderers) render(analysis);
+		if (signal) {
+			signal.textContent = '';
+			signal.textContent = 'ANÁLISIS · COMPLETADO';
+		}
+	} catch {
+		// Una entrada rara nunca rompe la página.
+		setError('No hemos podido analizar estas cabeceras. Revisa que sean las cabeceras completas de un correo.');
+		reset();
+	}
+}
+
+const runSoon = debounce(() => run(), 300);
+
+input?.addEventListener('input', runSoon);
+input?.addEventListener('paste', () => window.setTimeout(() => run(), 0));
+byId('analyze')?.addEventListener('click', () => run());
+
+document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((button) => {
+	button.addEventListener('click', () => {
+		const example = EXAMPLES.find((e) => e.id === button.dataset.example);
+		if (!example || !input) return;
+		input.value = example.text;
+		run();
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		document.getElementById('resultados')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+	});
+});
+
+byId('clear-all')?.addEventListener('click', () => clearAll());
+onClearAll(() => {
+	if (input) input.value = '';
+	setStatus(null);
+	setError(null);
+	reset();
+	input?.focus();
+});
+
+reset();

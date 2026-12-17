@@ -1,0 +1,22 @@
+---
+// Recorrido del mensaje: traza vertical estilo HUD, del remitente al destinatario.
+// Es una lista ordenada, así que los lectores de pantalla la leen en orden.
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+---
+
+<div class={card}>
+	<div class="flex flex-wrap items-center justify-between gap-3">
+		<h3 class="text-lg font-bold">Recorrido del mensaje</h3>
+		<p id="trace-stats" class="signal">—</p>
+	</div>
+	<p class="mt-2 text-sm text-white/60">
+		Del remitente (arriba) al destinatario (abajo): al revés de como aparecen las cabeceras <span class="font-mono">Received</span>. Los retrasos se calculan en UTC; las fechas se muestran en tu zona horaria y en UTC.
+	</p>
+	<p id="trace-empty-hops" class="mt-6 text-white/80" hidden>Estas cabeceras no tienen ninguna línea <span class="font-mono">Received</span>.</p>
+	<ol id="trace-list" class="trace" aria-label="Saltos del mensaje, en orden cronológico"></ol>
+	<p class="mt-8 border-t border-white/10 pt-4 text-sm text-white/60">
+		¿Quieres ver a qué red pertenece una IP? Usa la
+		<a href="https://ip.rohdev.es" target="_blank" rel="noopener noreferrer" class="text-cyan-400 hover:underline">calculadora de subredes</a>
+		y escríbela allí: no le pasamos ninguna dirección.
+	</p>
+</div>

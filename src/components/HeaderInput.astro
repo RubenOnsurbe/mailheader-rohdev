@@ -1,0 +1,42 @@
+---
+// Entrada: área de texto, archivo .eml (también arrastrando), ejemplos y Borrar todo.
+// Nada de lo que se pega o se abre sale del navegador ni se guarda.
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+---
+
+<div class={card}>
+	<div class="flex flex-wrap items-baseline justify-between gap-2">
+		<label for="headers-input" class="field-label">Cabeceras del correo</label>
+		<p class="signal">Máx. 1 MB · .eml hasta 25 MB</p>
+	</div>
+	<div id="drop-zone" class="relative mt-2">
+		<textarea
+			id="headers-input"
+			class="field textarea min-h-[16rem]"
+			spellcheck="false"
+			autocomplete="off"
+			autocapitalize="off"
+			placeholder="Received: from …&#10;Authentication-Results: …&#10;From: …&#10;Subject: …"
+			aria-describedby="input-help input-status input-error"></textarea>
+		<div id="drop-overlay" class="drop-overlay" hidden>Suelta el archivo .eml</div>
+	</div>
+	<p id="input-help" class="mt-2 text-sm text-white/60">
+		Pega las cabeceras o arrastra aquí un archivo .eml. Si pegas también el cuerpo del mensaje, lo descartamos sin leerlo.
+	</p>
+	<p id="input-status" class="notice mt-3" aria-live="polite" hidden></p>
+	<p id="input-error" class="error-text" aria-live="assertive"></p>
+
+	<div class="form-footer mt-4">
+		<div class="flex flex-wrap gap-2">
+			<button type="button" id="analyze" class="action">Analizar</button>
+			<button type="button" id="open-eml" class="action-secondary">Abrir archivo .eml</button>
+			<input type="file" id="eml-file" accept=".eml,.txt,message/rfc822" class="sr-only" tabindex="-1" aria-hidden="true" />
+		</div>
+		<div class="flex flex-wrap items-center gap-2">
+			<span class="text-sm text-white/60">Probar con un ejemplo:</span>
+			<button type="button" class="action-secondary" data-example="legitimo">Legítimo</button>
+			<button type="button" class="action-secondary" data-example="phishing">Phishing</button>
+			<button type="button" id="clear-all" class="action-secondary">Borrar todo</button>
+		</div>
+	</div>
+</div>
