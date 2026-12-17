@@ -9,8 +9,9 @@
  * no se descarga nada en tiempo de ejecución.
  */
 import { getDomain } from 'tldts';
+import type { Alignment } from './labels';
 
-export type Alignment = 'strict' | 'relaxed' | 'none';
+export type { Alignment };
 
 /** Dominio organizativo (registrable): mail.example.co.uk → example.co.uk. */
 export function orgDomain(domain: string | null | undefined): string | null {
@@ -64,8 +65,4 @@ export function dmarcAlignment(
 	return { fromDomain, spf: spfCheck, dkim: dkimCheck, wouldPass: ok(spfCheck) || ok(dkimCheck) };
 }
 
-export const ALIGNMENT_LABEL: Record<Alignment, string> = {
-	strict: 'Alineado (estricto)',
-	relaxed: 'Alineado (relajado)',
-	none: 'No alineado',
-};
+export { ALIGNMENT_LABEL } from './labels';

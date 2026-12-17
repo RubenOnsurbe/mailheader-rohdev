@@ -6,7 +6,7 @@
  * - Todo se pinta con textContent (ver render.ts).
  */
 import { EXAMPLES } from '../data/examples';
-import { analyze, type Analysis } from '../lib/analyze';
+import type { Analysis } from '../lib/analyze';
 import { MAX_HEADER_CHARS, splitHeaderBlock } from '../lib/parse';
 import { byId, clearAll, debounce, onClearAll } from './dom';
 import { readEmlHeaders } from './eml';
@@ -55,7 +55,15 @@ function reset(): void {
 }
 
 /** Analiza el texto de la entrada. `notices` añade avisos (por ejemplo, del .eml). */
-export function run(notices: string[] = []): void {
+// El análisis (con la Public Suffix List) se carga la primera vez que hace falta.
+let analyzeModule: Promise<typeof import('../lib/analyze')> | null = null;
+const loadAnalyze = () => (analyzeModule ??= import('../lib/analyze'));
+// Precarga cuando el navegador está libre, para que el primer análisis sea inmediato.
+if ('requestIdleCallback' in window) window.requestIdleCallback(() => void loadAnalyze());
+
+let runId = 0;
+
+export async function run(notices: string[] = []): Promise<void> {
 	if (!input) return;
 	const text = input.value;
 	if (!text.trim()) {
@@ -79,7 +87,10 @@ export function run(notices: string[] = []): void {
 		messages.push(BODY_DISCARDED);
 	}
 
+	const id = ++runId;
 	try {
+		const { analyze } = await loadAnalyze();
+		if (id !== runId) return; // llegó otra entrada mientras se cargaba
 		const analysis = analyze(split.head, new Date());
 		if (!analysis.parsed.headers.length) {
 			setStatus(messages.length ? messages.join(' ') : null);
@@ -107,18 +118,18 @@ export function run(notices: string[] = []): void {
 	}
 }
 
-const runSoon = debounce(() => run(), 300);
+const runSoon = debounce(() => void run(), 300);
 
 input?.addEventListener('input', runSoon);
-input?.addEventListener('paste', () => window.setTimeout(() => run(), 0));
-byId('analyze')?.addEventListener('click', () => run());
+input?.addEventListener('paste', () => window.setTimeout(() => void run(), 0));
+byId('analyze')?.addEventListener('click', () => void run());
 
 document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((button) => {
 	button.addEventListener('click', () => {
 		const example = EXAMPLES.find((e) => e.id === button.dataset.example);
 		if (!example || !input) return;
 		input.value = example.text;
-		run();
+		void run();
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		document.getElementById('resultados')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 	});
@@ -136,7 +147,7 @@ async function openFile(file: File | undefined): Promise<void> {
 			return;
 		}
 		input.value = result.headers;
-		run(result.bodyDiscarded ? [BODY_DISCARDED] : []);
+		await run(result.bodyDiscarded ? [BODY_DISCARDED] : []);
 	} catch {
 		setError('No hemos podido leer el archivo.');
 	}

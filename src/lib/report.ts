@@ -4,7 +4,7 @@
  * Cada valor que viene de las cabeceras pasa por la anonimización (si está activada) y se
  * escapa para Markdown: así el HTML de un phishing no se interpreta al abrir el informe.
  */
-import { ALIGNMENT_LABEL } from './alignment';
+import { ALIGNMENT_LABEL } from './labels';
 import type { Analysis } from './analyze';
 import { anonymize } from './anonymize';
 import { formatDelay, formatUtc } from './dates';

@@ -1,5 +1,6 @@
 /** Pestaña Autenticación. Todo con textContent. */
-import { ALIGNMENT_LABEL, type AlignmentCheck } from '../lib/alignment';
+import type { AlignmentCheck } from '../lib/alignment';
+import { ALIGNMENT_LABEL } from '../lib/labels';
 import type { Analysis } from '../lib/analyze';
 import type { MechanismStatus } from '../lib/auth';
 import { byId } from './dom';
