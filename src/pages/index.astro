@@ -5,6 +5,8 @@ import HopTrace from '../components/HopTrace.astro';
 import AuthResults from '../components/AuthResults.astro';
 import Summary from '../components/Summary.astro';
 import Alerts from '../components/Alerts.astro';
+import AllHeaders from '../components/AllHeaders.astro';
+import ExportPanel from '../components/ExportPanel.astro';
 
 const tabs = [
 	{ id: 'resumen', label: 'Resumen', title: 'Resumen' },
@@ -75,11 +77,18 @@ const emptyClass = 'rounded-2xl border border-dashed border-white/15 p-8 text-ce
 						{tab.id === 'recorrido' && <HopTrace />}
 						{tab.id === 'autenticacion' && <AuthResults />}
 						{tab.id === 'alertas' && <Alerts />}
+						{tab.id === 'cabeceras' && <AllHeaders />}
 					</div>
 				</div>
 			))
 		}
+		<div data-results hidden>
+			<ExportPanel />
+		</div>
 	</section>
+
+	<!-- Hoja de impresión: solo el informe (con las opciones de anonimización elegidas). -->
+	<pre id="print-report" class="print-only"></pre>
 
 	<p id="copy-live" class="sr-only" aria-live="polite"></p>
 </Layout>

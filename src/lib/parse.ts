@@ -171,7 +171,7 @@ export function domainOf(addressOrDomain: string | null | undefined): string | n
 	const at = s.lastIndexOf('@');
 	if (at >= 0) s = s.slice(at + 1);
 	s = s.replace(/[>\]]+$/, '').replace(/\.$/, '').toLowerCase();
-	return /^[a-z0-9 -￿](?:[a-z0-9 -￿.-]{0,252})$/i.test(s) && s.includes('.') ? s : null;
+	return /^[a-z0-9\u00a0-\uffff](?:[a-z0-9\u00a0-\uffff.-]{0,252})$/i.test(s) && s.includes('.') ? s : null;
 }
 
 /**

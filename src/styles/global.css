@@ -216,3 +216,41 @@
   }
 }
 
+
+/*
+ * Impresión: hoja limpia, sin cabecera, pie, cursor ni fondo.
+ * Si hay un análisis, se imprime solo el informe (con la anonimización elegida).
+ */
+@media screen {
+  .print-only {
+    display: none !important;
+  }
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  header,
+  footer {
+    display: none !important;
+  }
+  html.has-report main > :not(#print-report) {
+    display: none !important;
+  }
+  html:not(.has-report) .print-only {
+    display: none !important;
+  }
+  #print-report {
+    display: block !important;
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 9.5pt;
+    line-height: 1.45;
+    color: #000;
+  }
+}
