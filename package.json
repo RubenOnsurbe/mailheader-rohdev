@@ -20,7 +20,7 @@
     "tldts": "7.6.9"
   },
   "devDependencies": {
-    "@astrojs/check": "0.5.10",
+    "@astrojs/check": "0.9.12",
     "typescript": "5.4.5",
     "vitest": "^2.1.9"
   }
