@@ -1,0 +1,41 @@
+---
+// Pestaña Autenticación: SPF, DKIM, DMARC y ARC, alineación DMARC y qué cabecera se ha usado.
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+---
+
+<div class="space-y-6">
+	<div id="auth-source" class="notice" role="note"></div>
+
+	<div id="auth-mechanisms" class="grid grid-cols-1 gap-6 md:grid-cols-2"></div>
+
+	<section aria-labelledby="align-title" class={card}>
+		<h3 id="align-title" class="text-lg font-bold">Alineación DMARC</h3>
+		<p class="mt-2 text-sm text-white/80">
+			DMARC exige que SPF o DKIM pasen <em>y</em> que su dominio coincida con el del <span class="font-mono">From</span>. Estricta: el mismo dominio. Relajada: el mismo dominio organizativo (por ejemplo, <span class="font-mono">mail.example.com</span> y <span class="font-mono">example.com</span>).
+		</p>
+		<div class="table-wrap">
+			<table class="data-table">
+				<caption>Dominio del remitente frente a SPF y DKIM</caption>
+				<thead>
+					<tr>
+						<th scope="col">Comprobación</th>
+						<th scope="col">Dominio</th>
+						<th scope="col">Resultado</th>
+						<th scope="col">Alineación</th>
+					</tr>
+				</thead>
+				<tbody id="align-body"></tbody>
+			</table>
+		</div>
+		<p id="align-verdict" class="mt-4 text-sm text-white/80"></p>
+	</section>
+
+	<section aria-labelledby="auth-detail-title" class={card}>
+		<h3 id="auth-detail-title" class="text-lg font-bold">Detalle</h3>
+		<div id="auth-detail" class="mt-2"></div>
+	</section>
+
+	<p class="text-sm text-white/60">
+		No verificamos firmas DKIM ni consultamos el DNS: interpretamos los resultados que ya anotó el servidor que recibió el correo. Así nada sale de tu navegador.
+	</p>
+</div>

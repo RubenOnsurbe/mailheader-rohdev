@@ -2,8 +2,10 @@
  * Análisis completo de unas cabeceras: une todas las piezas de src/lib.
  * Función pura: recibe el texto y la fecha actual, y no toca el DOM ni la red.
  */
+import { dmarcAlignment, type DmarcAlignment } from './alignment';
+import { summarizeAuth, type AuthSummary } from './auth';
 import { parseMailDate } from './dates';
-import { getAll, getFirst, parseHeaders, parseMailbox, type Mailbox, type ParsedHeaders } from './parse';
+import { domainOf, getAll, getFirst, parseHeaders, parseMailbox, type Mailbox, type ParsedHeaders } from './parse';
 import { buildTrace, type Trace } from './received';
 
 export interface Summary {
@@ -23,6 +25,8 @@ export interface Analysis {
 	parsed: ParsedHeaders;
 	summary: Summary;
 	trace: Trace;
+	auth: AuthSummary;
+	alignment: DmarcAlignment;
 }
 
 const firstDecoded = (parsed: ParsedHeaders, name: string) => getFirst(parsed.headers, name)?.decoded ?? null;
@@ -53,5 +57,13 @@ export function analyze(text: string, now: Date = new Date()): Analysis {
 		now,
 	);
 
-	return { parsed, summary, trace };
+	const fromDomain = summary.from.domain;
+	const auth = summarizeAuth(parsed.headers, fromDomain);
+	const alignment = dmarcAlignment(
+		fromDomain,
+		{ domain: auth.spf.domain ?? domainOf(returnPath), result: auth.spf.result },
+		auth.dkimResults.length ? auth.dkimResults : auth.dkimSignatures.map((d) => ({ domain: d.domain, result: 'unknown' })),
+	);
+
+	return { parsed, summary, trace, auth, alignment };
 }

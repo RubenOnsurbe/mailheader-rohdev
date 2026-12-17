@@ -9,10 +9,11 @@ import { EXAMPLES } from '../data/examples';
 import { analyze, type Analysis } from '../lib/analyze';
 import { MAX_HEADER_CHARS, splitHeaderBlock } from '../lib/parse';
 import { byId, clearAll, debounce, onClearAll } from './dom';
+import { renderAuth } from './render-auth';
 import { renderTrace } from './render-trace';
 
 type Renderer = (analysis: Analysis) => void;
-const renderers: Renderer[] = [renderTrace];
+const renderers: Renderer[] = [renderTrace, renderAuth];
 
 /** Otras partes de la página (pestañas, exportación…) se apuntan aquí. */
 export const onAnalysis = (fn: Renderer) => renderers.push(fn);
