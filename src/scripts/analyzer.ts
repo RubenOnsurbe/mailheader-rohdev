@@ -9,6 +9,7 @@ import { EXAMPLES } from '../data/examples';
 import { analyze, type Analysis } from '../lib/analyze';
 import { MAX_HEADER_CHARS, splitHeaderBlock } from '../lib/parse';
 import { byId, clearAll, debounce, onClearAll } from './dom';
+import { readEmlHeaders } from './eml';
 import { renderAuth } from './render-auth';
 import { renderExport } from './export';
 import { renderHeaders } from './render-headers';
@@ -121,6 +122,60 @@ document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((button) 
 		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		document.getElementById('resultados')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 	});
+});
+
+// Archivo .eml: con el botón o arrastrándolo. Solo se leen las cabeceras.
+async function openFile(file: File | undefined): Promise<void> {
+	if (!file || !input) return;
+	setStatus(null);
+	setError(null);
+	try {
+		const result = await readEmlHeaders(file);
+		if (!result.ok) {
+			setError(result.error);
+			return;
+		}
+		input.value = result.headers;
+		run(result.bodyDiscarded ? [BODY_DISCARDED] : []);
+	} catch {
+		setError('No hemos podido leer el archivo.');
+	}
+}
+
+const fileInput = byId<HTMLInputElement>('eml-file');
+byId('open-eml')?.addEventListener('click', () => fileInput?.click());
+fileInput?.addEventListener('change', () => {
+	void openFile(fileInput.files?.[0]).finally(() => {
+		// Permite volver a abrir el mismo archivo y no deja la referencia en el campo.
+		fileInput.value = '';
+	});
+});
+
+const dropZone = byId('drop-zone');
+const overlay = byId('drop-overlay');
+let dragDepth = 0;
+const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
+dropZone?.addEventListener('dragenter', (e) => {
+	if (!hasFiles(e)) return;
+	e.preventDefault();
+	dragDepth++;
+	if (overlay) overlay.hidden = false;
+});
+dropZone?.addEventListener('dragover', (e) => {
+	if (!hasFiles(e)) return;
+	e.preventDefault();
+	if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+});
+dropZone?.addEventListener('dragleave', () => {
+	dragDepth = Math.max(0, dragDepth - 1);
+	if (overlay && dragDepth === 0) overlay.hidden = true;
+});
+dropZone?.addEventListener('drop', (e) => {
+	if (!hasFiles(e)) return;
+	e.preventDefault();
+	dragDepth = 0;
+	if (overlay) overlay.hidden = true;
+	void openFile(e.dataTransfer?.files[0]);
 });
 
 byId('clear-all')?.addEventListener('click', () => clearAll());

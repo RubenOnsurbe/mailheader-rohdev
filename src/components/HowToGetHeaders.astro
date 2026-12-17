@@ -1,0 +1,53 @@
+---
+// Guía breve para copiar las cabeceras en cada programa, con ilustraciones esquemáticas (sin datos reales).
+import ClientSketch from './ClientSketch.astro';
+
+const clients = [
+	{
+		name: 'Outlook (escritorio)',
+		steps: ['Abre el mensaje con doble clic, en su propia ventana.', 'Ve a Archivo › Propiedades.', 'Copia todo el cuadro «Encabezados de Internet».'],
+		sketch: { title: 'Outlook · Mensaje', trigger: 'Archivo', triggerAt: 0, items: ['Información', 'Guardar como', 'Propiedades', 'Imprimir'], highlight: 2 },
+	},
+	{
+		name: 'Outlook en la web y nuevo Outlook',
+		steps: ['Abre el mensaje.', 'Pulsa «…» (Más acciones) › Ver › Ver detalles del mensaje.', 'Copia todo el texto que aparece.'],
+		sketch: { title: 'Outlook · Web', trigger: '…', items: ['Responder a todos', 'Reenviar', 'Ver ›', 'Ver detalles del mensaje'], highlight: 3 },
+	},
+	{
+		name: 'Gmail',
+		steps: ['Abre el mensaje.', 'Pulsa ⋮ (Más), junto a Responder, › Mostrar original.', 'Pulsa «Copiar al portapapeles», o «Descargar mensaje original» para tener el .eml.'],
+		sketch: { title: 'Gmail', trigger: '⋮', items: ['Responder', 'Reenviar', 'Imprimir', 'Mostrar original'], highlight: 3 },
+	},
+	{
+		name: 'Apple Mail',
+		steps: ['Selecciona el mensaje.', 'Ve a Visualización › Mensaje › Todas las cabeceras (⇧⌘H).', 'Copia las cabeceras que aparecen sobre el mensaje. También vale Origen sin procesar (⌥⌘U).'],
+		sketch: { title: 'Mail', trigger: 'Visualización', triggerAt: 0.25, items: ['Mensaje ›', 'Origen sin procesar', 'Todas las cabeceras', 'Cabeceras por omisión'], highlight: 2 },
+	},
+	{
+		name: 'Thunderbird',
+		steps: ['Abre el mensaje.', 'Ve a Ver › Código fuente del mensaje (Ctrl+U).', 'Copia todo: el cuerpo lo descartamos nosotros. También puedes guardarlo como .eml y abrirlo aquí.'],
+		sketch: { title: 'Thunderbird', trigger: 'Ver', triggerAt: 0.1, items: ['Cabeceras ›', 'Cuerpo del mensaje como ›', 'Código fuente del mensaje', 'Zoom ›'], highlight: 2 },
+	},
+];
+---
+
+<div class="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+	{
+		clients.map((c) => (
+			<section class="rounded-2xl border border-white/10 bg-white/5 p-6">
+				<h3 class="text-lg font-bold">{c.name}</h3>
+				<ol class="mt-3 list-decimal space-y-1 pl-5 text-white/80 marker:font-mono marker:text-cyan-400">
+					{c.steps.map((s) => <li>{s}</li>)}
+				</ol>
+				<ClientSketch {...c.sketch} />
+			</section>
+		))
+	}
+	<section class="rounded-2xl border border-dashed border-white/15 p-6">
+		<h3 class="text-lg font-bold">Un consejo</h3>
+		<p class="mt-3 text-white/80">
+			Si no sabes dónde acaban las cabeceras, pega el mensaje entero o abre el archivo .eml: cortamos en la primera línea en blanco y descartamos el cuerpo y los adjuntos sin leerlos.
+		</p>
+		<p class="mt-3 text-sm text-white/60">Los menús cambian entre versiones; si no encuentras una opción, busca «encabezados», «cabeceras» u «original».</p>
+	</section>
+</div>

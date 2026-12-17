@@ -1,0 +1,53 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+	title="Privacidad · Analizador de cabeceras de correo"
+	description="Qué pasa con las cabeceras que pegas en el analizador: se analizan en tu navegador, no se envían, no se guardan, no hay cookies y el cuerpo de los .eml se descarta."
+>
+	<article class="mx-auto w-full max-w-[720px] px-4 py-16 md:px-6 md:py-24">
+		<p class="font-mono text-sm uppercase tracking-[0.08em] text-cyan-500">$ cat privacidad.txt</p>
+		<h1 class="mt-4 text-3xl font-bold md:text-4xl">Privacidad</h1>
+		<p class="mt-4 text-white/80">
+			Las cabeceras de un correo contienen datos personales (nombres, direcciones, asunto) e información de la infraestructura de una organización (servidores e IPs internas). Por eso este analizador no envía ni guarda nada de lo que pegas. Esto es lo que pasa con tus datos.
+		</p>
+
+		<h2 class="mt-12 text-xl font-bold">Las cabeceras no salen de tu navegador</h2>
+		<p class="mt-3 text-white/80">
+			El análisis se hace con JavaScript en tu propio equipo. Lo que pegas no se envía a ningún servidor ni a ningún tercero. No hacemos consultas DNS, WHOIS, de geolocalización ni de reputación, y no verificamos firmas DKIM, porque para eso habría que enviar datos fuera.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">No se guarda nada</h2>
+		<p class="mt-3 text-white/80">
+			No usamos cookies, localStorage, sessionStorage ni IndexedDB, y las cabeceras nunca se escriben en la dirección de la página. Cuando recargas o cierras la pestaña, desaparecen. «Borrar todo» las quita también de la página al momento.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">El cuerpo de los .eml se descarta</h2>
+		<p class="mt-3 text-white/80">
+			Si abres un archivo .eml, solo leemos el principio, hasta la primera línea en blanco, que es donde acaban las cabeceras. El cuerpo del mensaje y los adjuntos no se leen, no se muestran y no se guardan. Si pegas un mensaje completo, cortamos igual y quitamos el cuerpo del área de texto.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">Exportaciones</h2>
+		<p class="mt-3 text-white/80">
+			El informe en Markdown se genera en tu navegador y se copia al portapapeles o se descarga directamente a tu equipo. La opción «Anonimizar antes de exportar» viene activada: cambia las direcciones por usuario@dominio y puede ocultar también las IPs privadas y el asunto.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">Sin registro, sin anuncios, sin seguimiento</h2>
+		<p class="mt-3 text-white/80">
+			No hace falta cuenta. No hay anuncios ni analítica, y la página no carga nada de terceros: las fuentes van incluidas. Las direcciones y enlaces que aparecen en las cabeceras se muestran como texto, nunca como enlaces, y no se carga ninguna imagen a partir de ellas.
+		</p>
+
+		<h2 class="mt-10 text-xl font-bold">Lo que sí puede ocurrir</h2>
+		<p class="mt-3 text-white/80">
+			La página se sirve desde el hosting, que, como cualquier servidor web, puede registrar datos técnicos de la visita, como tu dirección IP pública. Eso no incluye nada de lo que pegas en el analizador.
+		</p>
+		<p class="mt-3 text-white/80">
+			Si copias el informe o las cabeceras, quedan en el portapapeles de tu equipo hasta que copies otra cosa. En un equipo compartido, pulsa «Borrar todo» y cierra la pestaña al terminar.
+		</p>
+
+		<p class="mt-12 text-sm text-white/60">
+			<a href="/" class="text-cyan-400 hover:underline">Volver al analizador</a>
+		</p>
+	</article>
+</Layout>

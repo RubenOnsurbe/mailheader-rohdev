@@ -7,6 +7,9 @@ import Summary from '../components/Summary.astro';
 import Alerts from '../components/Alerts.astro';
 import AllHeaders from '../components/AllHeaders.astro';
 import ExportPanel from '../components/ExportPanel.astro';
+import HowToGetHeaders from '../components/HowToGetHeaders.astro';
+import StatusTag from '../components/StatusTag.astro';
+import Faq from '../components/Faq.astro';
 
 const tabs = [
 	{ id: 'resumen', label: 'Resumen', title: 'Resumen' },
@@ -14,6 +17,21 @@ const tabs = [
 	{ id: 'autenticacion', label: 'Autenticación', title: 'Autenticación' },
 	{ id: 'alertas', label: 'Alertas', title: 'Alertas de phishing y suplantación' },
 	{ id: 'cabeceras', label: 'Todas las cabeceras', title: 'Todas las cabeceras' },
+];
+
+const howItWorks = [
+	{
+		title: 'SPF',
+		text: 'El dueño de un dominio publica en su DNS qué servidores pueden enviar correo en su nombre. El servidor que recibe el correo comprueba si el que se lo entrega está en esa lista. Se fija en el remitente del sobre (Return-Path), no en el From que ves.',
+	},
+	{
+		title: 'DKIM',
+		text: 'El servidor que envía firma el mensaje con una clave privada, y la pública se publica en el DNS del dominio firmante (d=). Si alguien modifica el mensaje por el camino, la firma deja de cuadrar. Prueba quién firmó, que puede ser un dominio distinto del remitente.',
+	},
+	{
+		title: 'DMARC',
+		text: 'Une los dos anteriores con el From que ves: exige que SPF o DKIM pasen y que su dominio coincida con el del remitente. El dominio publica qué hacer si falla: nada (none), cuarentena o rechazo. Es lo que de verdad frena la suplantación de un dominio.',
+	},
 ];
 
 const sectionClass = 'mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 py-16 md:px-6 md:py-24';
@@ -85,6 +103,46 @@ const emptyClass = 'rounded-2xl border border-dashed border-white/15 p-8 text-ce
 		<div data-results hidden>
 			<ExportPanel />
 		</div>
+	</section>
+
+	<section id="obtener" aria-labelledby="get-heading" class={sectionClass}>
+		<p class={eyebrowClass}>$ mail --headers</p>
+		<h2 id="get-heading" class={h2Class}>Cómo obtener las cabeceras</h2>
+		<p class="mt-4 max-w-prose text-white/80">
+			Las cabeceras van ocultas en todos los programas de correo. Así se copian en los más habituales.
+		</p>
+		<HowToGetHeaders />
+	</section>
+
+	<section id="como-funciona" aria-labelledby="how-heading" class={sectionClass}>
+		<p class={eyebrowClass}>$ man dmarc</p>
+		<h2 id="how-heading" class={h2Class}>Cómo funciona</h2>
+		<ol class="mt-12 grid gap-8 md:grid-cols-3">
+			{
+				howItWorks.map((step, index) => (
+					<li class="rounded-2xl border border-white/10 bg-white/5 p-6">
+						<p class="font-mono text-sm text-cyan-400">{String(index + 1).padStart(2, '0')}</p>
+						<h3 class="mt-3 font-mono text-lg font-medium tracking-[0.06em]">{step.title}</h3>
+						<p class="mt-2 text-white/80">{step.text}</p>
+					</li>
+				))
+			}
+		</ol>
+		<div class="mt-10 rounded-2xl border border-white/10 p-6">
+			<h3 class="text-lg font-bold">Cómo leer los resultados</h3>
+			<ul class="mt-4 grid gap-3 text-sm text-white/80 sm:grid-cols-2">
+				<li class="flex items-start gap-3"><StatusTag label="Pass" tone="pass" /><span>Comprobación correcta. No significa que el correo sea seguro.</span></li>
+				<li class="flex items-start gap-3"><StatusTag label="Fail" tone="fail" /><span>Ha fallado: el remitente no está autorizado o la firma no cuadra.</span></li>
+				<li class="flex items-start gap-3"><StatusTag label="Softfail" tone="warn" /><span>Dudoso: el dominio no lo autoriza, pero no pide rechazarlo. Neutral es parecido.</span></li>
+				<li class="flex items-start gap-3"><StatusTag label="None" tone="muted" /><span>No se pudo comprobar: falta el registro o la firma. TempError: fallo temporal.</span></li>
+			</ul>
+		</div>
+	</section>
+
+	<section id="faq" aria-labelledby="faq-heading" class="mx-auto w-full max-w-[1120px] scroll-mt-24 px-4 pb-24 md:px-6">
+		<p class={eyebrowClass}>$ help --faq</p>
+		<h2 id="faq-heading" class={h2Class}>Preguntas frecuentes</h2>
+		<Faq />
 	</section>
 
 	<!-- Hoja de impresión: solo el informe (con las opciones de anonimización elegidas). -->

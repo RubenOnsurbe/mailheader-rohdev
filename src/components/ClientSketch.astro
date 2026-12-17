@@ -1,0 +1,51 @@
+---
+// Ilustración esquemática (no es una captura): una ventana con un menú y la opción que hay que pulsar.
+// Decorativa: los pasos van en texto al lado, así que se oculta a los lectores de pantalla.
+interface Props {
+	title: string;
+	/** Botón de la barra que abre el menú («…», «⋮», «Archivo»…). */
+	trigger: string;
+	/** Posición del botón en la barra, de 0 a 1. */
+	triggerAt?: number;
+	items: string[];
+	/** Índice de la opción resaltada. */
+	highlight: number;
+}
+const { title, trigger, triggerAt = 0.82, items, highlight } = Astro.props;
+const W = 320;
+const triggerW = Math.max(34, trigger.length * 6 + 14);
+const triggerLeft = Math.round(24 + (W - 48 - triggerW) * triggerAt);
+const triggerX = triggerLeft + triggerW / 2;
+const barX = triggerAt > 0.5 ? 24 : W - 84;
+const menuW = 168;
+const menuX = Math.min(Math.max(triggerAt > 0.5 ? triggerLeft + triggerW - menuW : triggerLeft, 12), W - menuW - 12);
+const rowH = 22;
+const menuY = 66;
+const H = menuY + items.length * rowH + 22;
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} class="mt-4 w-full" role="presentation" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+	<rect x="0.5" y="0.5" width={W - 1} height={H - 1} rx="10" fill="#050810" stroke="rgba(255,255,255,0.15)"></rect>
+	<line x1="0" y1="26" x2={W} y2="26" stroke="rgba(255,255,255,0.1)"></line>
+	<circle cx="14" cy="13" r="3" fill="rgba(255,255,255,0.25)"></circle>
+	<circle cx="25" cy="13" r="3" fill="rgba(255,255,255,0.25)"></circle>
+	<circle cx="36" cy="13" r="3" fill="rgba(255,255,255,0.25)"></circle>
+	<text x="52" y="17" fill="rgba(255,255,255,0.6)" font-size="9" font-family="JetBrains Mono, monospace">{title}</text>
+	<!-- Barra con el botón que abre el menú -->
+	<rect x="14" y="36" width={W - 28} height="20" rx="4" fill="rgba(255,255,255,0.04)"></rect>
+	<rect x={barX} y="43" width="60" height="6" rx="3" fill="rgba(255,255,255,0.15)"></rect>
+	<rect x={triggerLeft} y="38" width={triggerW} height="16" rx="4" fill="rgba(14,165,233,0.15)" stroke="#22d3ee"></rect>
+	<text x={triggerX} y="50" fill="#22d3ee" font-size="9" text-anchor="middle" font-family="JetBrains Mono, monospace">{trigger}</text>
+	<!-- Menú desplegado -->
+	<rect x={menuX} y={menuY - 4} width={menuW} height={items.length * rowH + 8} rx="6" fill="#0b1120" stroke="rgba(255,255,255,0.15)"></rect>
+	{
+		items.map((item, i) => (
+			<g>
+				{i === highlight && <rect x={menuX + 4} y={menuY + i * rowH} width={menuW - 8} height={rowH - 2} rx="4" fill="rgba(14,165,233,0.18)" stroke="#22d3ee" />}
+				<text x={menuX + 12} y={menuY + i * rowH + 14} fill={i === highlight ? '#67e8f9' : 'rgba(255,255,255,0.6)'} font-size="9" font-family="Onest Variable, sans-serif">
+					{item}
+				</text>
+			</g>
+		))
+	}
+</svg>
