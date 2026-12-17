@@ -10,10 +10,11 @@ import { analyze, type Analysis } from '../lib/analyze';
 import { MAX_HEADER_CHARS, splitHeaderBlock } from '../lib/parse';
 import { byId, clearAll, debounce, onClearAll } from './dom';
 import { renderAuth } from './render-auth';
+import { renderAlerts, renderSummary } from './render-summary';
 import { renderTrace } from './render-trace';
 
 type Renderer = (analysis: Analysis) => void;
-const renderers: Renderer[] = [renderTrace, renderAuth];
+const renderers: Renderer[] = [renderSummary, renderTrace, renderAuth, renderAlerts];
 
 /** Otras partes de la página (pestañas, exportación…) se apuntan aquí. */
 export const onAnalysis = (fn: Renderer) => renderers.push(fn);
@@ -94,7 +95,7 @@ export function run(notices: string[] = []): void {
 		for (const render of renderers) render(analysis);
 		if (signal) {
 			signal.textContent = '';
-			signal.textContent = 'ANÁLISIS · COMPLETADO';
+			signal.textContent = `ANÁLISIS · COMPLETADO · ${analysis.verdict.label}`;
 		}
 	} catch {
 		// Una entrada rara nunca rompe la página.

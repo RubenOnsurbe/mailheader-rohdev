@@ -1,0 +1,40 @@
+---
+// Pestaña Alertas: comprobaciones de phishing y suplantación, e indicadores de los filtros del proveedor.
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+---
+
+<div class="space-y-6">
+	<section aria-labelledby="alerts-title" class={card}>
+		<div class="flex flex-wrap items-center justify-between gap-3">
+			<h3 id="alerts-title" class="text-lg font-bold">Comprobaciones</h3>
+			<p id="alerts-count" class="signal">—</p>
+		</div>
+		<p class="mt-2 text-sm text-white/60">
+			Los dominios aparecen desactivados (<span class="font-mono">example[.]com</span>) para que no los abras sin querer.
+		</p>
+		<ul id="alerts-list" class="mt-6 space-y-4"></ul>
+	</section>
+
+	<section aria-labelledby="vendor-title" class={card}>
+		<h3 id="vendor-title" class="text-lg font-bold">Filtros del proveedor</h3>
+		<p class="mt-2 text-sm text-white/60">
+			Lo que anotaron los filtros de Microsoft 365 o Google, si el correo pasó por ellos.
+		</p>
+		<p id="vendor-empty" class="mt-4 text-white/80" hidden>No hay cabeceras de los filtros de Microsoft 365 ni de Google.</p>
+		<div id="vendor-wrap" class="table-wrap">
+			<table class="data-table">
+				<caption>Indicadores de los filtros antispam</caption>
+				<thead>
+					<tr>
+						<th scope="col">Campo</th>
+						<th scope="col">Valor</th>
+						<th scope="col">Nivel</th>
+						<th scope="col">Qué significa</th>
+						<th scope="col">Cabecera</th>
+					</tr>
+				</thead>
+				<tbody id="vendor-body"></tbody>
+			</table>
+		</div>
+	</section>
+</div>

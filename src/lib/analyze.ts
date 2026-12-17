@@ -2,11 +2,15 @@
  * Análisis completo de unas cabeceras: une todas las piezas de src/lib.
  * Función pura: recibe el texto y la fecha actual, y no toca el DOM ni la red.
  */
+import { buildAlerts, verdict, type Alert, type Verdict } from './alerts';
 import { dmarcAlignment, type DmarcAlignment } from './alignment';
 import { summarizeAuth, type AuthSummary } from './auth';
 import { parseMailDate } from './dates';
-import { domainOf, getAll, getFirst, parseHeaders, parseMailbox, type Mailbox, type ParsedHeaders } from './parse';
+import { domainOf, getAll, getFirst, messageIdDomain, parseHeaders, parseMailbox, type Mailbox, type ParsedHeaders } from './parse';
 import { buildTrace, type Trace } from './received';
+import { googleIndicators } from './vendors/google';
+import { microsoftIndicators } from './vendors/microsoft';
+import type { VendorIndicator } from './vendors/types';
 
 export interface Summary {
 	from: Mailbox;
@@ -27,6 +31,9 @@ export interface Analysis {
 	trace: Trace;
 	auth: AuthSummary;
 	alignment: DmarcAlignment;
+	vendor: VendorIndicator[];
+	alerts: Alert[];
+	verdict: Verdict;
 }
 
 const firstDecoded = (parsed: ParsedHeaders, name: string) => getFirst(parsed.headers, name)?.decoded ?? null;
@@ -65,5 +72,20 @@ export function analyze(text: string, now: Date = new Date()): Analysis {
 		auth.dkimResults.length ? auth.dkimResults : auth.dkimSignatures.map((d) => ({ domain: d.domain, result: 'unknown' })),
 	);
 
-	return { parsed, summary, trace, auth, alignment };
+	const vendor = [...microsoftIndicators(parsed.headers), ...googleIndicators(parsed.headers)];
+	const alerts = buildAlerts({
+		from: summary.from,
+		replyTo: summary.replyTo,
+		returnPath,
+		messageId: summary.messageId,
+		messageIdDomain: messageIdDomain(summary.messageId),
+		date: summary.date,
+		hasDateHeader: dateRaw !== null,
+		trace,
+		auth,
+		alignment,
+		vendor,
+	});
+
+	return { parsed, summary, trace, auth, alignment, vendor, alerts, verdict: verdict(alerts) };
 }

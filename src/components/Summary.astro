@@ -1,0 +1,47 @@
+---
+// Pestaña Resumen: veredicto, autenticación de un vistazo y datos del mensaje.
+import ResultRow from './ResultRow.astro';
+const card = 'rounded-2xl border border-white/10 bg-white/5 p-6';
+const mechanisms = ['SPF', 'DKIM', 'DMARC', 'ARC'];
+---
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+	<section aria-labelledby="verdict-title" class={card}>
+		<h3 id="verdict-title" class="signal">Veredicto</h3>
+		<p id="verdict-label" class="mt-4">—</p>
+		<p id="verdict-text" class="mt-4 text-white/80"></p>
+		<p id="verdict-counts" class="signal mt-4"></p>
+	</section>
+
+	<section aria-labelledby="summary-auth-title" class={card}>
+		<h3 id="summary-auth-title" class="signal">Autenticación</h3>
+		<ul class="mt-4 grid grid-cols-2 gap-3">
+			{
+				mechanisms.map((m) => (
+					<li class="flex items-center justify-between gap-2 rounded-lg border border-white/10 px-3 py-2">
+						<span class="font-mono text-sm tracking-[0.06em]">{m}</span>
+						<span id={`summary-${m.toLowerCase()}`}>—</span>
+					</li>
+				))
+			}
+		</ul>
+		<dl class="mt-4">
+			<ResultRow label="Saltos" id="summary-hops" copy={false} />
+			<ResultRow label="Retraso total" id="summary-delay" copy={false} />
+		</dl>
+	</section>
+
+	<section aria-labelledby="summary-msg-title" class={`${card} lg:col-span-2`}>
+		<h3 id="summary-msg-title" class="text-lg font-bold">Datos del mensaje</h3>
+		<dl class="mt-2">
+			<ResultRow label="De" id="summary-from" />
+			<ResultRow label="Para" id="summary-to" />
+			<ResultRow label="Responder a" id="summary-replyto" />
+			<ResultRow label="Return-Path" id="summary-returnpath" />
+			<ResultRow label="Asunto" id="summary-subject" />
+			<ResultRow label="Fecha" id="summary-date" />
+			<ResultRow label="Fecha (UTC)" id="summary-date-utc" />
+			<ResultRow label="Message-ID" id="summary-messageid" />
+		</dl>
+	</section>
+</div>

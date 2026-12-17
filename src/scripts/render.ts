@@ -50,9 +50,18 @@ export function toneForResult(result: string): StatusTone {
 	}
 }
 
+// Nombres de clase literales: Tailwind solo genera las que encuentra escritas tal cual.
+const TONE_CLASS: Record<StatusTone, string> = {
+	pass: 'status-pass',
+	fail: 'status-fail',
+	warn: 'status-warn',
+	muted: 'status-muted',
+	info: 'status-info',
+};
+
 /** Etiqueta de estado en mayúsculas con punto ●: el estado siempre va en texto. */
 export function statusTag(label: string, tone: StatusTone): HTMLSpanElement {
-	return h('span', `status-tag status-${tone}`, label.toUpperCase());
+	return h('span', `status-tag ${TONE_CLASS[tone]}`, label.toUpperCase());
 }
 
 /** Par clave-valor para una lista <dl class="kv">. */

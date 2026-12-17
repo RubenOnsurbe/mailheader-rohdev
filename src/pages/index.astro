@@ -3,6 +3,8 @@ import Layout from '../layouts/Layout.astro';
 import HeaderInput from '../components/HeaderInput.astro';
 import HopTrace from '../components/HopTrace.astro';
 import AuthResults from '../components/AuthResults.astro';
+import Summary from '../components/Summary.astro';
+import Alerts from '../components/Alerts.astro';
 
 const tabs = [
 	{ id: 'resumen', label: 'Resumen', title: 'Resumen' },
@@ -69,8 +71,10 @@ const emptyClass = 'rounded-2xl border border-dashed border-white/15 p-8 text-ce
 						Pega unas cabeceras o prueba un ejemplo para ver el resultado.
 					</p>
 					<div data-results hidden>
+						{tab.id === 'resumen' && <Summary />}
 						{tab.id === 'recorrido' && <HopTrace />}
 						{tab.id === 'autenticacion' && <AuthResults />}
+						{tab.id === 'alertas' && <Alerts />}
 					</div>
 				</div>
 			))
