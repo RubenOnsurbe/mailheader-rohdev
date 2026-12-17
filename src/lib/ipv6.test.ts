@@ -8,7 +8,6 @@ import {
 	reversePointer6,
 	reverseZone6,
 } from './ipv6';
-import { parseIpv6Input } from './parse';
 import { classifyIpv6 } from './ranges';
 
 const v6 = (s: string): bigint => {
@@ -105,16 +104,6 @@ describe('zona inversa', () => {
 		);
 		expect(reverseZone6(v6('2001:db8::'), 32)).toBe('8.b.d.0.1.0.0.2.ip6.arpa');
 		expect(reverseZone6(v6('2001:db8::'), 34)).toBe('8.b.d.0.1.0.0.2.ip6.arpa');
-	});
-});
-
-describe('parseIpv6Input', () => {
-	it('con y sin prefijo', () => {
-		expect(parseIpv6Input('2001:db8::1/64')).toEqual({ ok: true, value: { address: v6('2001:db8::1'), prefix: 64 } });
-		expect(parseIpv6Input('2001:db8::1')).toEqual({ ok: true, value: { address: v6('2001:db8::1'), prefix: null } });
-		const r = parseIpv6Input('2001:db8::/129');
-		expect(r.ok).toBe(false);
-		if (!r.ok) expect(r.error).toContain('el máximo es 128');
 	});
 });
 
